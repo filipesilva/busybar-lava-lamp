@@ -12,11 +12,12 @@ const ERROR_BACKOFF_MS = 1000;
 const ERROR_BACKOFF_MAX_MS = 8000;
 
 /** "version" in settings.json. */
-const SETTINGS_VERSION = 4;
+const SETTINGS_VERSION = 5;
 /** Defaults for the settings, as #RRGGBB. */
 const BG = "#000000";
 const FG = "#FF1800";
 const SPEED = 0.4;
+const CLOCK = "24h";
 const GLOW_ALPHA = "40";
 /** The lamp is lit from below: the background gets this much of the lava colour at the bottom. */
 const LIT = 0.5;
@@ -143,6 +144,17 @@ function moved(blobs: Blob[], fg: string, colors: string[], out: string[]): void
   }
 }
 
+const CLOCK_COLOR = "#FFFFFFA0";
+
+/** The local time at `minute` (minutes since the epoch), top right over the lava. The font pads its glyphs: this leaves 1 px above and 2 px to the right. */
+function clock(minute: number, hour12: boolean): string {
+  const now = new Date(minute * 60000);
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const text = `${hour12 ? h % 12 || 12 : h}:${m < 10 ? "0" : ""}${m}`;
+  return `{"id":"clock","type":"text","text":"${text}","font":"superscript","color":"${CLOCK_COLOR}","x":${W - 1},"y":-1,"align":"top_right","z_index":4}`;
+}
+
 function main(): void {
   const report = (err: unknown) =>
     console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
@@ -152,6 +164,8 @@ function main(): void {
   let fg = FG;
   let colors = palette(FG);
   let speed = SPEED;
+  /** "24h", "12h" or "off", as in settings.json. */
+  let clockMode = CLOCK;
   let stopped = false;
   let inFlight = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -160,6 +174,7 @@ function main(): void {
   let statics: string[] = [];
   let pending: string[] = [];
   let backoff = 0;
+  let clockMinute = -1;
 
   let ticks = 0;
   let sends = 0;
@@ -190,6 +205,7 @@ function main(): void {
         backoff = backoff ? Math.min(backoff * 2, ERROR_BACKOFF_MAX_MS) : ERROR_BACKOFF_MS;
         pending = statics.slice();
         drawn.fill(-1);
+        clockMinute = -1;
         return backoff;
       })
       .then((delay) => {
@@ -209,6 +225,11 @@ function main(): void {
     step(blobs, ctl, Math.min(((start - last) / 1000) * speed, 0.15));
     last = start;
     if (!inFlight) {
+      const minute = (start / 60000) | 0;
+      if (clockMode !== "off" && minute !== clockMinute) {
+        clockMinute = minute;
+        pending.push(clock(minute, clockMode === "12h"));
+      }
       moved(blobs, fg, colors, pending);
       if (pending.length > 0) {
         send(pending);
@@ -247,6 +268,7 @@ function main(): void {
       colors = palette(fg);
       const bg = color(values?.background, BG);
       speed = Number(values?.speed) || SPEED;
+      if (values?.clock === "12h" || values?.clock === "off") clockMode = values.clock;
       statics = [
         ...background(bg, fg),
         rect("pool", 0, H - POOL_H, W, POOL_H, 0, fg + "FF", 3),

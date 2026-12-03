@@ -61,6 +61,10 @@ Black (default), or a dark red, orange, green, cyan, blue, purple, pink or grey.
 
 Very slow, slow, normal (default), fast or very fast.
 
+### Clock
+
+The time in the top right corner: 24-hour (default), 12-hour or off. It uses the time zone set on the bar.
+
 ## Development
 
 See [DEVELOPMENT.md](./DEVELOPMENT.md) for building, testing on the bar, the tools, and the template reference.

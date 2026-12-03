@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": 4,
+  "version": 5,
   "fields": {
     "foreground": {
       "type": "enum",
@@ -47,6 +47,17 @@
         { "value": "0.4", "label": "Normal" },
         { "value": "1", "label": "Fast" },
         { "value": "2.5", "label": "Very fast" }
+      ]
+    },
+    "clock": {
+      "type": "enum",
+      "label": "Clock",
+      "description": "Time in the top right corner",
+      "default": "24h",
+      "options": [
+        { "value": "24h", "label": "24-hour" },
+        { "value": "12h", "label": "12-hour" },
+        { "value": "off", "label": "Off" }
       ]
     }
   }

@@ -53,7 +53,7 @@ The loop that worked: reproduce or tune a physics change with `tools/sim.ts` fir
 
 ### README media
 
-The images in `media/` are made on the bar with the tools above, at the default settings (red lava, black background, Normal speed) unless said otherwise. Set them in the web interface, or with `PUT /api/apps/settings?app_id=io.filipesilva.lava-lamp` and a body like `{"version":4,"values":{"foreground":"#FF1800","background":"#000000","speed":"0.4"}}` (the version is the one in `settings.json`). Give the lava 30 s after launch to leave its random start.
+The images in `media/` are made on the bar with the tools above, at the default settings (red lava, black background, Normal speed, 24-hour clock) unless said otherwise. Set them in the web interface, or with `PUT /api/apps/settings?app_id=io.filipesilva.lava-lamp` and a body like `{"version":5,"values":{"foreground":"#FF1800","background":"#000000","speed":"0.4","clock":"24h"}}` (the version is the one in `settings.json`). Give the lava 30 s after launch to leave its random start.
 
 - **Colour grids** (`lava-colours.png`, `backgrounds.png`): `node tools/colours.mjs <dir>` sets the colours itself. Pick a frame per colour from `<dir>/sheet.png`, copy it into `media/colours/` without the `-<i>`, and rebuild both grids with `tools/grid.mjs`, 3 columns, in the order of `settings.json`. The black background uses `lava-red.png`.
 - **Running** (`running.gif`): `node tools/gif.mjs media/running.gif 15`.
