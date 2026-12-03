@@ -2,16 +2,16 @@
 
 Where to look when building this app, most authoritative first.
 
-The test device runs firmware `1.3.1` (commit `8edd2da4`), HTTP API `27.14.0`, at `http://10.0.4.20` over USB.
+The test device runs firmware `1.5.1` (commit `2847aa03`), HTTP API `27.16.0`, at `http://10.0.4.20` over USB.
 
 ## 1. The device
 
 The source of truth for the firmware it runs.
 
-- `GET http://10.0.4.20/api/version`: API version (`{"api_semver":"27.14.0"}`).
+- `GET http://10.0.4.20/api/version`: API version (`{"api_semver":"27.16.0"}`).
 - `GET http://10.0.4.20/api/status`: firmware version, commit hash, battery and so on.
 - `http://10.0.4.20/openapi.yaml`: the full HTTP API spec for this firmware. `http://10.0.4.20/docs/` is the same spec in Swagger UI.
-- `GET http://10.0.4.20/api/screen?display=0`: what the front screen shows now. The body is base64 of raw 72×16 BGR (3456 bytes), even though the content type says `image/bmp`. Use it to check what a frame looks like on the device. busy-lib wraps it as `DisplayScreenFrameGet`.
+- `GET http://10.0.4.20/api/screen?display=0`: what the front screen shows now. The body is base64 of raw 72×16 BGR (3456 bytes), even though the content type says `image/bmp`. Use it to check what a frame looks like on the device. busy-lib wraps it as `displayScreenFrameGet`.
 
 ### Testing on the device
 
@@ -92,7 +92,7 @@ These are microbenchmarks on firmware 1.3.1. JerryScript is an interpreter and i
 | Building a 72×16 text frame (array `join`) | ~95 ms |
 | Building a 72×16 text frame (`String.fromCharCode.apply`) | ~60 ms |
 | `POST display/draw`, full-screen `xpmbitmap`, raw `fetch` | ~39 ms |
-| The same through busy-lib `DisplayDraw` | ~72 ms |
+| The same through busy-lib 0.21 `DisplayDraw` | ~72 ms |
 | `POST display/draw`, 1 rectangle | ~18 ms |
 | `POST display/draw`, 12 rectangles (including `JSON.stringify`) | ~75 ms |
 
@@ -100,16 +100,16 @@ Avoid per-pixel work in JS. 1152 pixels × a few operations already takes more t
 
 ### Frame budget
 
-The app ticks every 33 ms (`TICK_MS`). A tick runs the physics and builds the changed elements, and it must finish well inside that budget. The physics steps by the real time that passed, so a slow tick does not slow the lava. Instead the motion gets choppier, and the busy JS thread delays draws and input. With 6 blobs a tick takes about 18–20 ms. 7 blobs took about 27 ms, too close. Draws are sent asynchronously, one at a time, and take about 35 ms each, so the screen updates about 8–12 times a second.
+The app ticks every 33 ms (`TICK_MS`). A tick runs the physics and builds the changed elements, and it must finish well inside that budget. The physics steps by the real time that passed, so a slow tick does not slow the lava. Instead the motion gets choppier, and the busy JS thread delays draws and input. With 6 blobs a tick takes about 19–23 ms on `1.5.1` (18–20 ms on `1.3.1`). 7 blobs took about 27 ms on `1.3.1`, too close. Draws are sent asynchronously, one at a time, and take about 38 ms each, so the screen updates about 9–12 times a second.
 
 Check the tick time with `STATS` after any change to the physics, the blob count or the drawing.
 
 ## 2. Firmware repo: `../busybar-firmware`
 
-The reference for the JS runtime. The checkout is on `dev`, which is a few commits past the device. To read what the device runs, use `git show 1.3.1:<path>`. To see what changed since then, use `git log 1.3.1..dev -- applications/services/js_runner applications/services/web_server/openapi`.
+The reference for the JS runtime. The checkout is on `dev`, and release tags are not always on `dev`. To read what the device runs, use `git show 1.5.1:<path>`. To see what changed since then, use `git log 1.5.1..origin/dev -- applications/services/js_runner applications/services/web_server/openapi`.
 
 - `documentation/JavaScript Applications.dox.md`: **the JS app reference.** It covers package layout, the manifest and settings schemas, the HTTP endpoints an app may call, input events and Back behaviour. It is published at https://developer.busy.app/javascript-applications.html.
-- `applications_js/AGENTS.md`, `applications_js/README.md`: agent rules and the install, launch and quit HTTP calls.
+- `applications_js/AGENTS.md`, `applications_js/README.md`: agent rules and the install, launch and quit HTTP calls. Since `1.5.1`, `AGENTS.md` also has design guidelines: screens, controls, text, fonts, motion and app icons.
 - `applications_js/app.busy.js_example/`: a minimal app in plain JS.
 - `applications/services/js_runner/`: the runtime itself. This is the ground truth for which globals exist and how they behave:
   - `js_input.c`: `listen`
@@ -133,12 +133,19 @@ Runtime limits from the source:
 | Queued fetch messages | 32 | `js_runner_i.h` |
 | Heap | `heap_size_kib`, 128 KiB by default, 512 KiB at most | manifest |
 
+What changed for apps since `1.3.1`:
+
+- `1.4.0`: apps can call `storage` (`GET`, `POST`, `DELETE`), sandboxed to `/ext/data`.
+- `1.4.0`: JerryScript is built with `-Os`. The microbenchmarks in section 1 are from `1.3.1`; the frame budget was measured again on `1.5.1`, about 10% slower.
+- `1.5.0`: `DELETE /api/display/draw` answers 409 while a BUSY or CUSTOM timer holds the display.
+- `1.5.0`: a docs fix. On the bar, `string` and `time` settings cannot be edited either, not only `color` and `geolocation`.
+
 ## 3. `@busy-app/busy-lib` (installed, `node_modules/@busy-app/busy-lib`)
 
-- `dist/index.d.ts`: a typed client for every endpoint (`BusyBar`). It also has the display element schemas and the layout helpers: `row`, `column`, `stack`, `render`, `measure` and `textWidth`. The XPM helpers are `generateXpm2` and `scaleGrid`.
+- `dist/index.d.ts`: a function for every endpoint, such as `appsSettingsGet(client, params)`, that takes a client first. `BusyBarAppClient` is the client for apps on the bar: no auth, no version negotiation, no timeouts, and only the functions the app imports go in the bundle. `BusyBar` still has every endpoint as a method (`bar.displayDraw()`), but it puts the whole API in the bundle. It also has the display element schemas and the layout helpers: `row`, `column`, `stack`, `render`, `measure` and `textWidth`. The XPM helpers are `generateXpm2` and `scaleGrid`.
 - `dist/fonts.d.ts`: font metrics.
 - `README.md`: the client's errors and timeouts, plus `ScreenRenderer`, which draws RGBA frames with an LED look in a browser. That could be useful for a simulator.
-- Source: https://github.com/busy-app/busylib-ts (not cloned).
+- Source: https://github.com/busy-app/busylib-ts (not cloned). The [1.0.0 release notes](https://github.com/busy-app/busylib-ts/releases/tag/1.0.0) list the renames from 0.21.
 
 ## 4. busy-tools: `../busy-tools`
 
@@ -159,11 +166,11 @@ User-facing guides. Every page has a markdown version: add `.md` to the URL. The
 
 ## 6. api.busy.app
 
-- https://api.busy.app/busybar/docs: public Swagger UI with a spec for each firmware release. https://api.busy.app/busybar/openapi.yaml?Name=1.3.1 is the spec for this device, the same one the device serves.
+- https://api.busy.app/busybar/docs: public Swagger UI with a spec for each firmware release. https://api.busy.app/busybar/openapi.yaml?Name=1.5.1 is the spec for this device, the same one the device serves.
 
 ## Known mismatches
 
-- The template's `shared/settings.ts` read a global named `Settings`, which the runtime does not provide (checked in `js_runner/` on both `1.3.1` and `dev`). This repo's version uses `device.AppsSettingsGet({ app_id })` (`GET /api/apps/settings`) instead. Apps can read settings but not write them.
+- The template's `shared/settings.ts` read a global named `Settings`, which the runtime does not provide (checked in `js_runner/` on `1.3.1`, `1.5.1` and `dev`). This repo's version uses `appsSettingsGet(device, { app_id })` (`GET /api/apps/settings`) instead. Apps can read settings but not write them.
 - `AGENTS.md` says encoder events have "a direction". In practice that is `action: "clockwise" | "counterclockwise"`, plus `delta: 1 | -1`.
 - A long press on `back` force-quits the app in firmware. The app never receives it.
 - The manifest `api_version` is `27.12.0`: the first version that sends `short` to apps (before it, only `press` and `release`; see firmware commit `e0866814`). Rectangles came in `24.0.0` and `GET /api/apps/settings` in `27.9.0`. Firmware checks `api_version` only from `27.13.0`.

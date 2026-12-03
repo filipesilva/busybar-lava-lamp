@@ -58,7 +58,7 @@ A file in `src/images`, `src/animations` or `src/sounds` keeps its folder as lon
 
 `images/`, `animations/` and `sounds/` hold only those formats. An image, animation or sound in another format — `.jpg`, `.gif`, `.svg`, `.wav`, `.mp3` and the like — goes to `resources/`, and the build warns that the device cannot read it.
 
-Everything the app draws goes through the layout helpers in `@busy-app/busy-lib`: build a tree out of `row` / `column` / `stack`, hand it to `render()`, and send the result with `device.DisplayDraw()`. The screen is 72×16 pixels.
+Everything the app draws goes through the layout helpers in `@busy-app/busy-lib`: build a tree out of `row` / `column` / `stack`, hand it to `render()`, and send the result with `displayDraw(device, ...)`. The screen is 72×16 pixels.
 
 ## Input
 
@@ -148,3 +148,5 @@ const values = await loadValues(manifest.id, 1); // 1: "version" in settings.jso
 ```
 
 `loadValues()` reads `GET /api/apps/settings`. It returns `null` when the stored values belong to another settings `version`, and rejects when the request fails; use the defaults in both cases. Apps cannot write their settings.
+
+When a release adds, removes or changes a field or an option, bump `version` in `settings.json` and `SETTINGS_VERSION` in `src/main.ts` together. On install the bar then resets the stored values to the new defaults. Without the bump, a user can keep a stored value that is no longer one of the options.

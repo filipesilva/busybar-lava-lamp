@@ -72,7 +72,7 @@ The BUSY Bar is a small embedded device. The JavaScript runtime, the web server 
 - Every API call is an HTTP request handled by the device's web server. It costs CPU and memory on the bar and can be slow. Poll on human time scales (seconds or minutes), never per frame and never in a loop.
 - Keep at most one display request in flight. When one is still unanswered, skip or coalesce the next update rather than queueing it.
 - Do not retry immediately on failure. Use a bounded backoff, and stop retrying while the device reports that it is offline or still connecting.
-- Send only what changed. Elements are addressed by `id`, so update an element instead of redrawing the whole screen; clear removed ids once with `DisplayClear` instead of resending an empty frame.
+- Send only what changed. Elements are addressed by `id`, so update an element instead of redrawing the whole screen; clear removed ids once with `displayClear` instead of resending an empty frame.
 - Run timers only while something needs updating, and clear them when the app is idle. Do not use `setInterval(..., 0)` or a `while` loop as a wait.
 - Prefer coarse, aligned timers: redraw on the minute rather than every 100 ms, and refresh remote data every few minutes rather than every few seconds.
 - Package images, animations and sounds with the app instead of downloading them at runtime, and keep them small. Do not decode large files into memory.
@@ -81,14 +81,14 @@ When in doubt, choose the cheaper option: a slower refresh, fewer requests, less
 
 ## Display, input and settings
 
-- The screen is 72×16 pixels. Build a tree with `row`, `column` and `stack` from `@busy-app/busy-lib`, render it with `render()`, and send the elements with `device.DisplayDraw({ application_name: APP, priority: 50, elements })`. Use `manifest.id` as `APP`.
+- The screen is 72×16 pixels. Build a tree with `row`, `column` and `stack` from `@busy-app/busy-lib`, render it with `render()`, and send the elements with `displayDraw(device, { application_name: APP, priority: 50, elements })`. Use `manifest.id` as `APP`.
 - Give every element a stable `id`. The device replaces elements with the same id, so only changed elements need to be sent.
-- Remove elements that disappear with `device.DisplayClear({ application_name: APP, element_ids: [...] })`.
+- Remove elements that disappear with `displayClear(device, { application_name: APP, element_ids: [...] })`.
 - `priority` is 1–100. Keep it at 50 unless the app deliberately needs to take the screen from another one.
 - Colors are `#RRGGBBAA`.
 - `listen("input", handler)` delivers `ok`, `start` and `back` with a `press`, `release`, `short`, `long` or `repeat` action, and `encoder` with a direction and a `delta` of `1` or `-1`. It returns an unbind function.
 - **Use `short` as the default button action, not `press`.** `short` fires once, after a normal press and release; `press` fires immediately on key down and is followed by `short` on release, so treating `press` as a tap reacts before the gesture is complete and can double-fire. Use `long` and `repeat` for hold gestures, and `press`/`release` only when the down and up edges matter.
-- Settings are described in `src/appmeta/settings.json`. Read them with `loadValues(APP, version)` from `@shared/settings` and fall back to the defaults in code when it returns `null` or rejects. Apps cannot write their settings; the user changes them on the device or in the web interface, and new values apply on the next launch. `color` and `geolocation` fields can only be edited in the web interface. Do not put secrets in settings files.
+- Settings are described in `src/appmeta/settings.json`. Read them with `loadValues(APP, version)` from `@shared/settings` and fall back to the defaults in code when it returns `null` or rejects. Apps cannot write their settings; the user changes them on the device or in the web interface, and new values apply on the next launch. `string`, `color`, `time` and `geolocation` fields can only be edited in the web interface. Do not put secrets in settings files. When you add, remove or change a field or an option, bump `version` in `settings.json` and `SETTINGS_VERSION` in `src/main.ts` together, so stored values reset to the new defaults.
 
 ## Code rules
 
