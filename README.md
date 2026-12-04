@@ -1,6 +1,7 @@
 # Lava Lamp
 
-An interactive lava lamp for the [BUSY Bar](https://busy.app). Warm wax rises from the pool, cools at the top and sinks back. Push it down with the big button, stir it with the scroll wheel, or turn off the heater with OK button and watch it settle.
+An interactive lava lamp for the [BUSY Bar](https://busy.app) fully simulated on-device and interactive, running at 12 fps on 88 kb memory.
+Warm wax rises from the pool, cools at the top and sinks back. Push it down with the big button, stir it with the scroll wheel, or turn off the heater with OK button and watch it settle.
 
 ![The lava lamp running on a BUSY Bar](media/running.gif)
 
@@ -19,6 +20,8 @@ See [Install apps](https://docs.busy.app/bar/dev/js-apps) and [Manage apps](http
 
 ## Controls
 
+The recordings below are made with the clock off.
+
 ### Push
 
 Hold **Start / Pause**, the big button on top, to push the lava down for as long as you hold it. A tap gives it a shove. Shown held for 5 seconds.
@@ -33,7 +36,7 @@ Turn the **scroll wheel** to shear the top of the lava sideways. Clockwise shear
 
 ### Heater
 
-Press **OK** to turn the heater off or on. With the heater off, the wax cools and settles into the pool. Shown off for 12 seconds, then back on.
+Press **OK** to turn the heater off or on. With the heater off, the wax cools and settles into the pool. Back on, the pool warms up and the wax rises again. Shown off for 12 seconds, then back on.
 
 ![Turning the heater off and on with OK](media/heater.gif)
 
@@ -64,6 +67,12 @@ Very slow, slow, normal (default), fast or very fast.
 ### Clock
 
 The time in the top right corner: 24-hour (default), 12-hour or off. It uses the time zone set on the bar.
+
+### Clock colour
+
+White (default) or black. The black clock is made of pixels that are off, so on the black background it shows only where lava is behind it. Shown in black, with white lava on the dark red background.
+
+![The black clock with white lava on the dark red background](media/clock-black.png)
 
 ## Development
 

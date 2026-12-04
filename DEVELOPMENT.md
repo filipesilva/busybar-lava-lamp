@@ -1,6 +1,6 @@
 # Development
 
-`src/lava.ts` is the physics: heating and cooling, the necks to the pool, merging and splitting, and the controls. `src/main.ts` draws the blobs as rounded rectangles and handles input and settings.
+`src/lava.ts` is the physics: the pool of wax on the bottom, the blobs that bud from it and melt back into it, heating and cooling, necks, merging and splitting, and the controls. `src/render.ts` draws the lava as one image: each blob and each part of the pool is a soft hill, the hills are added, and the height of the sum picks the colour, so blobs that are close flow into each other. `src/main.ts` runs the frames, sends them to the screen, and handles input and settings.
 
 - [AGENTS.md](./AGENTS.md): instructions for coding agents working on the app. Most of it applies to people too.
 - [RESOURCES.md](./RESOURCES.md): where to look for the runtime, the API and the firmware, how to test on the bar, measurements, and the frame budget.

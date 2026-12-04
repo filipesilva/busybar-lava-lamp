@@ -1,6 +1,7 @@
 // Usage: node tools/gif.mjs out.gif seconds [hz=15]
 // Records the front screen as an animated GIF with the LED look of tools/led.mjs, at the real speed. Polls the screen
-// at `hz` and keeps each new frame with its time; 15 Hz catches nearly every draw without slowing the app. Needs ffmpeg.
+// at `hz` and keeps each new frame with its time; 15 Hz catches about 11 of the app's 12 to 13 frames a second.
+// Needs ffmpeg.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

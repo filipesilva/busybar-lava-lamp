@@ -1,8 +1,9 @@
 // Usage: node tools/colours.mjs outdir [candidates=3]
 // For the README colour grids: runs the app on the bar with each lava colour on the default background, and each
-// background with the default lava, at Normal speed. Saves a few LED frames of each, `lava-<name>-<i>.png` and
-// `background-<name>-<i>.png`, plus `sheet.png` with every candidate at half size to choose from. Copy the chosen ones
-// into media/colours/ without the `-<i>`, then rebuild the grids with tools/grid.mjs. The app's settings are put back at the end.
+// background with the default lava, with the clock off and the other settings at their defaults. Saves a few LED
+// frames of each, `lava-<name>-<i>.png` and `background-<name>-<i>.png`, plus `sheet.png` with every candidate at half
+// size to choose from. Copy the chosen ones into media/colours/ without the `-<i>`, then rebuild the grids with
+// tools/grid.mjs. The app's settings are put back at the end.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { frame, led, png } from "./led.mjs";
 
@@ -16,6 +17,7 @@ if (!out) {
 const candidates = Number(n);
 const settings = JSON.parse(readFileSync(new URL("../src/appmeta/settings.json", import.meta.url), "utf8"));
 const { foreground, background } = settings.fields;
+const defaults = Object.fromEntries(Object.entries(settings.fields).map(([id, field]) => [id, field.default]));
 const slug = (label) => label.toLowerCase().replace(/ /g, "-");
 const runs = [
   ...foreground.options.map((o) => ({ name: `lava-${slug(o.label)}`, fg: o.value, bg: background.default })),
@@ -40,9 +42,9 @@ const saved = await (await call("GET", `/api/apps/settings?app_id=${APP}`)).json
 const shots = [];
 try {
   for (const r of runs) {
-    await put({ foreground: r.fg, background: r.bg, speed: "0.4" });
+    await put({ ...defaults, foreground: r.fg, background: r.bg, clock: "off" });
     await restart();
-    // Long enough for the blobs to leave their random start and form necks.
+    // The app starts cold: after this long the lamp is full.
     await sleep(30000);
     const row = [];
     for (let i = 0; i < candidates; i++) {

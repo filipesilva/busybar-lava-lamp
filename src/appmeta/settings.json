@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": 5,
+  "version": 6,
   "fields": {
     "foreground": {
       "type": "enum",
@@ -58,6 +58,16 @@
         { "value": "24h", "label": "24-hour" },
         { "value": "12h", "label": "12-hour" },
         { "value": "off", "label": "Off" }
+      ]
+    },
+    "clock_color": {
+      "type": "enum",
+      "label": "Clock colour",
+      "description": "Colour of the time",
+      "default": "white",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "black", "label": "Black" }
       ]
     }
   }

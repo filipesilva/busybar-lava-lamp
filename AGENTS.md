@@ -82,6 +82,7 @@ When in doubt, choose the cheaper option: a slower refresh, fewer requests, less
 ## Display, input and settings
 
 - The screen is 72×16 pixels. Build a tree with `row`, `column` and `stack` from `@busy-app/busy-lib`, render it with `render()`, and send the elements with `displayDraw(device, { application_name: APP, priority: 50, elements })`. Use `manifest.id` as `APP`.
+- The lava is the exception: `src/render.ts` makes the whole screen as one `xpmbitmap` element, and `src/main.ts` sends it with a raw `fetch`, one request at a time, only when the image changed. [RESOURCES.md](./RESOURCES.md#measured-on-the-device) has the measurements behind that. Run `node tools/field.ts check` after any change to the renderer.
 - Give every element a stable `id`. The device replaces elements with the same id, so only changed elements need to be sent.
 - Remove elements that disappear with `displayClear(device, { application_name: APP, element_ids: [...] })`.
 - `priority` is 1–100. Keep it at 50 unless the app deliberately needs to take the screen from another one.
