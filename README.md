@@ -1,6 +1,6 @@
 # Lava Lamp
 
-An interactive lava lamp for the [BUSY Bar](https://busy.app) fully simulated on-device and interactive, running at 12 fps on 88 kb memory.
+An interactive lava lamp for the [BUSY Bar](https://busy.app) fully simulated on-device and interactive, running at 12 fps in a 128 KiB heap.
 Warm wax rises from the pool, cools at the top and sinks back. Push it down with the big button, stir it with the scroll wheel, or turn off the heater with OK button and watch it settle.
 
 ![The lava lamp running on a BUSY Bar](media/running.gif)
