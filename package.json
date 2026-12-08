@@ -13,6 +13,7 @@
     "app:run": "busy-cli app run",
     "app:stop": "busy-cli app stop",
     "postinstall": "patch-package",
+    "release": "npm version --tag-version-prefix= -m \"chore: release %s\"",
     "version": "node tools/version.mjs && git add src/appmeta/manifest.json"
   },
   "engines": {

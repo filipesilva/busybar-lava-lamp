@@ -108,11 +108,11 @@ By default the build packs that folder into `dist/io.filipesilva.lava-lamp.tgz`,
 ## Releasing
 
 ```sh
-npm version patch   # or minor, or major
+npm run release -- patch   # or minor, or major
 git push && git push --tags
 ```
 
-`npm version` bumps `package.json` and `package-lock.json`, copies the version into `src/appmeta/manifest.json` (`tools/version.mjs`), commits it as `chore: release <version>`, and tags it without a `v` (`.npmrc`). It needs a clean working tree.
+`npm run release` runs `npm version`, which bumps `package.json` and `package-lock.json`, copies the version into `src/appmeta/manifest.json` (`tools/version.mjs`), commits it as `chore: release <version>`, and tags it without a `v`. The tag prefix and message are flags in the `release` script, because the catalog doesn't accept an `.npmrc`. It needs a clean working tree.
 
 Pushing a git tag matching the manifest `version` (e.g. `0.1.0`) builds the app and attaches `io.filipesilva.lava-lamp-<version>.tgz` to a draft GitHub release. The draft's notes open with the app's name, id, version and API version. Review the draft, add a `## What's new` section above them, and publish it; the README's install link points at the latest published release. In what's new, say what changed for the user, and say so when the update resets the settings to their defaults (a new settings `version`, see [Settings](#settings)). The release fails when the tag differs from the manifest `version`. The archive gets a signed build provenance attestation; check a downloaded one with `gh attestation verify <archive> -R filipesilva/busybar-lava-lamp`.
 
