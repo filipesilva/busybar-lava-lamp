@@ -1,4 +1,5 @@
 import manifest from "./appmeta/manifest.json";
+import settings from "./appmeta/settings.json";
 import { loadValues } from "@shared/settings";
 import { BLOBS, W, controls, pressPush, releasePush, spawn, step, turnDial } from "./lava.ts";
 import { imageText, render, setup } from "./render.ts";
@@ -15,15 +16,19 @@ const ERROR_BACKOFF_MS = 1000;
 const ERROR_BACKOFF_MAX_MS = 8000;
 
 /** "version" in settings.json. */
-const SETTINGS_VERSION = 6;
+const SETTINGS_VERSION = 7;
 /** Defaults for the settings, as #RRGGBB. */
 const BG = "#000000";
 const FG = "#FF1800";
 const SPEED = 0.4;
 const CLOCK = "24h";
 
-/** A setting colour as #RRGGBB. */
-function color(value: unknown, fallback: string): string {
+/** A setting colour as #RRGGBB. "random" picks one of the field's colours. */
+function color(field: "foreground" | "background", value: unknown, fallback: string): string {
+  if (value === "random") {
+    const options = settings.fields[field].options.filter((o) => o.value !== "random");
+    value = options[Math.floor(Math.random() * options.length)].value;
+  }
   return typeof value === "string" && /^#[0-9A-Fa-f]{6}/.test(value) ? value.slice(0, 7) : fallback;
 }
 
@@ -163,7 +168,7 @@ function main(): void {
       speed = Number(values?.speed) || SPEED;
       if (values?.clock === "12h" || values?.clock === "off") clockMode = values.clock;
       if (values?.clock_color === "black") clockColor = CLOCK_BLACK;
-      setup(color(values?.background, BG), color(values?.foreground, FG));
+      setup(color("background", values?.background, BG), color("foreground", values?.foreground, FG));
       last = Date.now();
       frame();
     })

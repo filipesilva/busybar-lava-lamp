@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": 6,
+  "version": 7,
   "fields": {
     "foreground": {
       "type": "enum",
@@ -16,7 +16,8 @@
         { "value": "#1030FF", "label": "Blue" },
         { "value": "#8000FF", "label": "Purple" },
         { "value": "#FF0080", "label": "Pink" },
-        { "value": "#FFFFFF", "label": "White" }
+        { "value": "#FFFFFF", "label": "White" },
+        { "value": "random", "label": "Random" }
       ]
     },
     "background": {
@@ -33,7 +34,8 @@
         { "value": "#001060", "label": "Dark blue" },
         { "value": "#300060", "label": "Dark purple" },
         { "value": "#500028", "label": "Dark pink" },
-        { "value": "#303030", "label": "Dark grey" }
+        { "value": "#303030", "label": "Dark grey" },
+        { "value": "random", "label": "Random" }
       ]
     },
     "speed": {

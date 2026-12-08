@@ -50,13 +50,13 @@ Change them on the bar or in the web interface. New values apply the next time t
 
 ### Lava
 
-Red (default), orange, yellow, lime, cyan, blue, purple, pink or white. Shown on the black background.
+Red (default), orange, yellow, lime, cyan, blue, purple, pink, white, or random: a new one each time the app starts. Shown on the black background.
 
 ![The nine lava colours](media/lava-colours.png)
 
 ### Background
 
-Black (default), or a dark red, orange, green, cyan, blue, purple, pink or grey. The bottom of the lamp is lit by the lava colour. Shown with red lava.
+Black (default), or a dark red, orange, green, cyan, blue, purple, pink or grey, or random: a new one each time the app starts. The bottom of the lamp is lit by the lava colour. Shown with red lava.
 
 ![The nine backgrounds](media/backgrounds.png)
 
